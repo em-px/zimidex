@@ -1,6 +1,21 @@
 # ZIMidex
 
 💻 **ZIMidex** is a self-hosted web application for managing and searching local [ZIM](https://openzim.org/) archives. It runs as a Docker Compose service and is designed for a home server or private LAN.
+## 🖥️ Screenshots
+
+These are real captures of the current application. Screens are arranged in two columns on desktop.
+
+| Library / Dashboard | Archive Catalog |
+| --- | --- |
+| ![ZIMidex library home view showing the empty-state prompt and catalog action](screenshots/library.png) | ![Archive catalog with search and filters above a grid of available ZIM archives](screenshots/catalog.png) |
+| **Web Archiver** | **Downloads** |
+| ![Web Archiver form showing website capture and crawl configuration options](screenshots/archiver.png) | ![Downloads page showing the current empty state and catalog action](screenshots/downloads.png) |
+
+| Settings |
+| --- |
+| ![Settings page with language, appearance, accent color, and storage options](screenshots/settings.png) |
+
+**More screenshots pending:** Global Search, ZIM Reader, and OCR / Indexing. The current library has no downloaded ZIM archives, so there is no genuine reader or OCR/indexing content to capture yet.
 
 ## ✨ Features
 
