@@ -17,7 +17,7 @@ const UI_TEXT = {
   "Automatisch (System)": ["Automatic (system)", "Автоматически (система)", "Automático (sistema)", "Automatique (système)", "自动（系统）"], "Hell": ["Light", "Светлая", "Claro", "Clair", "浅色"], "Dunkel": ["Dark", "Тёмная", "Oscuro", "Sombre", "深色"],
   "Waldgrün": ["Forest", "Лесная", "Bosque", "Forêt", "森林绿"], "Ozeanblau": ["Ocean", "Океанская", "Océano", "Océan", "海洋蓝"], "Violett": ["Violet", "Фиолетовая", "Violeta", "Violet", "紫色"], "Bernstein": ["Amber", "Янтарная", "Ámbar", "Ambre", "琥珀色"],
   "Bibliothek öffnen": ["Open library", "Открыть библиотеку", "Abrir biblioteca", "Ouvrir la bibliothèque", "打开图书馆"], "Katalog öffnen": ["Open catalog", "Открыть каталог", "Abrir catálogo", "Ouvrir le catalogue", "打开目录"],
-  "Lesen": ["Read", "Читать", "Leer", "Lire", "阅读"], "Löschen": ["Delete", "Удалить", "Eliminar", "Supprimer", "删除"], "Abbrechen": ["Cancel", "Отмена", "Cancelar", "Annuler", "取消"], "Aktualisieren": ["Update", "Обновить", "Actualizar", "Mettre à jour", "更新"],
+  "Lesen": ["Read", "Читать", "Leer", "Lire", "阅读"], "Herunterladen": ["Download", "Скачать", "Descargar", "Télécharger", "下载"], "Löschen": ["Delete", "Удалить", "Eliminar", "Supprimer", "删除"], "Abbrechen": ["Cancel", "Отмена", "Cancelar", "Annuler", "取消"], "Aktualisieren": ["Update", "Обновить", "Actualizar", "Mettre à jour", "更新"],
   "Jetzt aktualisieren": ["Check for updates", "Проверить обновления", "Buscar actualizaciones", "Vérifier les mises à jour", "检查更新"], "Suchen": ["Search", "Искать", "Buscar", "Rechercher", "搜索"],
   "Datei": ["File", "Файл", "Archivo", "Fichier", "文件"], "Kategorie": ["Category", "Категория", "Categoría", "Catégorie", "类别"], "Sortierung": ["Sort", "Сортировка", "Ordenar", "Trier", "排序"],
   "Zum Inhalt springen": ["Skip to content", "Перейти к содержимому", "Saltar al contenido", "Aller au contenu", "跳到内容"], "Hauptnavigation": ["Main navigation", "Основная навигация", "Navegación principal", "Navigation principale", "主导航"],
@@ -135,7 +135,7 @@ const HEBREW_TEXT = {
   "Darstellung": "מראה", "Hell, dunkel oder passend zu deinem System.": "בהיר, כהה או בהתאם להגדרות המערכת.", "Akzentfarbe": "צבע הדגשה", "Wähle die Farbpalette für Schaltflächen und Hervorhebungen.": "בחרו צבע לכפתורים ולהדגשות.",
   "Die Einstellungen werden nur in diesem Browser gespeichert.": "ההגדרות נשמרות בדפדפן זה בלבד.", "Automatisch (System)": "אוטומטי (מערכת)", "Hell": "בהיר", "Dunkel": "כהה",
   "Waldgrün": "ירוק יער", "Ozeanblau": "כחול אוקיינוס", "Violett": "סגול", "Bernstein": "ענבר", "Bibliothek öffnen": "פתיחת הספרייה", "Katalog öffnen": "פתיחת הקטלוג",
-  "Lesen": "קריאה", "Löschen": "מחיקה", "Abbrechen": "ביטול", "Aktualisieren": "רענון", "Jetzt aktualisieren": "בדיקת עדכונים", "Suchen": "חיפוש",
+  "Lesen": "קריאה", "Herunterladen": "הורדה", "Löschen": "מחיקה", "Abbrechen": "ביטול", "Aktualisieren": "רענון", "Jetzt aktualisieren": "בדיקת עדכונים", "Suchen": "חיפוש",
   "Datei": "קובץ", "Kategorie": "קטגוריה", "Sortierung": "מיון", "Zum Inhalt springen": "דילוג לתוכן", "Hauptnavigation": "ניווט ראשי",
   "Alle Sprachen": "כל השפות", "Alle Kategorien": "כל הקטגוריות", "Neueste": "החדשים ביותר", "Titel": "כותרת", "Kleinste": "הקטנים ביותר", "Größte": "הגדולים ביותר",
   "Keine Downloads. Wähle im Katalog eine Datei aus.": "אין הורדות. בחרו קובץ מהקטלוג.", "Begriff im Text suchen": "חיפוש בטקסט", "Weitere Treffer": "תוצאות נוספות", "Mehr anzeigen": "הצגת פריטים נוספים",
@@ -563,8 +563,8 @@ function catalogCard(variants) {
     meta.textContent = tr([langs(b.language), date(b.issued), b.articles && `${number(b.articles)} Artikel`].filter(Boolean).join(" · "));
     action.replaceChildren(local ? el("a", { className: "btn primary", href: readUrl(local) }, "Lesen")
       : d && d.status !== "error" ? el("a", { className: "btn", style: "flex:1", href: "#/downloads" }, d.status === "running" ? `Lädt, ${Math.floor(d.done / (d.size || 1) * 100)} %` : STATUS[d.status])
-      : el("button", { className: "btn primary", "aria-label": `${b.title} laden, ${size(b.size)}`, onclick: e => act(e.currentTarget, async () => {
-          await api("downloads", "POST", { id: b.id }); await poll(); }) }, `Laden, ${size(b.size)}`));
+      : el("button", { className: "btn primary", "aria-label": `${tr("Herunterladen")} ${b.title}, ${size(b.size)}`, onclick: e => act(e.currentTarget, async () => {
+          await api("downloads", "POST", { id: b.id }); await poll(); }) }, `${tr("Herunterladen")} · ${size(b.size)}`));
   }
   const card = el("li", { className: "card" }, el("div", { className: "id" }, img, el("div", {}, el("h2", {}, b.title), meta)),
     el("p", { className: "desc", title: b.summary }, b.summary),
