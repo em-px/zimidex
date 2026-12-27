@@ -2,8 +2,7 @@ name: zim-bibliothek
 
 services:
   zim-bibliothek:
-    build: .
-    image: zim-bibliothek:1.0.0
+    image: ghcr.io/em-px/zimidex:latest
     container_name: zim-bibliothek
     restart: unless-stopped
     ports:

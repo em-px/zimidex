@@ -99,7 +99,7 @@ Only `deu` and `eng` are installed in the published image by default. Other Tess
 
 ## Development: live source files
 
-The default `docker-compose.yml` remains the local development setup and builds `zim-bibliothek:1.0.0`. `docker-compose.override.yml` mounts `./app` read-only into the container. After the initial local build, start without rebuilding:
+The base `docker-compose.yml` uses the published GHCR image and does not build locally. In a repository checkout, Docker Compose also loads `docker-compose.override.yml`, which mounts `./app` read-only for live development. Start or refresh the development container without rebuilding:
 
 ```sh
 docker compose up -d --no-build
@@ -111,7 +111,7 @@ Frontend changes under `app/static/` appear after refreshing the browser. Restar
 docker compose restart zim-bibliothek
 ```
 
-Production users should use only `docker-compose.production.yml`; it has no `build:` instruction or source-code mount. When invoking Compose with `-f docker-compose.production.yml`, do not add the development override file.
+For a regular production install, use `docker-compose.production.yml` (or `docker-compose.yml` if you have downloaded that file by itself); neither requires a local build. The production file has no source-code mount. When invoking Compose with `-f docker-compose.production.yml`, do not add the development override file.
 
 ## Update
 
@@ -122,7 +122,7 @@ docker compose -f docker-compose.production.yml pull
 docker compose -f docker-compose.production.yml up -d
 ```
 
-The `latest` tag is updated only by a version-tag release. To pin an installation, change the image to a version such as `ghcr.io/em-px/zimidex:1.0.0`. The `edge` tag follows successful `main` builds and is intended for preview/testing, not stable installations.
+The workflow publishes `latest` on pushes to `main` and version tags, version tags such as `1.0.0` and `1.0` for Git tags like `v1.0.0`, and an immutable short commit tag such as `sha-abc1234` for every build. Pin a specific release with a version tag, or pin an exact build with its `sha-` tag.
 
 ## Existing local installation migration
 
