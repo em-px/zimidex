@@ -1,6 +1,7 @@
 # ZIMidex
 
 💻 **ZIMidex** is a self-hosted web application for managing and searching local [ZIM](https://openzim.org/) archives. It runs as a Docker Compose service and is designed for a home server or private LAN.
+
 ## 🖥️ Screenshots
 
 These are real captures of the current application. Screens are arranged in two columns on desktop.
