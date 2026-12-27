@@ -1,175 +1,230 @@
-# ZIMidex
+# 💻 ZIMidex
+**Your personal library for ZIM archives.**
 
-ZIMidex is a self-hosted web application for managing, reading, and searching local [ZIM archives](https://openzim.org/). It runs in Docker and is intended for a home server or private network. The production image is published at `ghcr.io/em-px/zimidex`; installing it does not require cloning this repository or building an image locally.
+ZIMidex is a self-hosted web application for managing, downloading, reading, and searching local [ZIM archives](https://openzim.org/). Run it on your own server with Docker Compose and access your archive library through a modern web interface.
+
+🌐 **Web Interface:** `http://your-server-ip:3100`
+🐳 **Docker Image:** `ghcr.io/em-px/zimidex:latest`
+
+## ✨ Features
+
+- 📚 **Archive Library** – Manage and organize your local ZIM archives.
+- 🌍 **Online Catalog** – Browse the Kiwix catalog and download ZIM archives.
+- 📖 **Built-in Reader** – Read your archives directly in your browser.
+- 🔎 **Full-Text Search** – Search installed archives with a local incremental search index.
+- 🔤 **OCR Support** – Extract searchable text from scanned content using Tesseract.
+- 🌐 **Web Archiver** – Optionally capture websites and save them as local archives.
+- 💾 **Persistent Storage** – Keep settings, downloads, and the search index across container updates.
+- 🌎 **Multilingual Interface** – English, German, Russian, Spanish, French, Chinese, and Hebrew.
+- 🔒 **Self-Hosted** – Your archive library and application data stay on your own server.
 
 ## 🖥️ Screenshots
 
-These are real captures of the current application. Screens are arranged in two columns on desktop.
-
 | Library / Dashboard | Archive Catalog |
 | --- | --- |
-| ![ZIMidex library home view showing the empty-state prompt and catalog action](screenshots/library.png) | ![Archive catalog with search and filters above a grid of available ZIM archives](screenshots/catalog.png) |
-| **Web Archiver** | **Downloads** |
-| ![Web Archiver form showing website capture and crawl configuration options](screenshots/archiver.png) | ![Downloads page showing the current empty state and catalog action](screenshots/downloads.png) |
+| ![ZIMidex library dashboard](screenshots/library.png) | ![Archive catalog with search and filters](screenshots/catalog.png) |
+
+| Web Archiver | Downloads |
+| --- | --- |
+| ![Web Archiver configuration](screenshots/archiver.png) | ![Archive downloads view](screenshots/downloads.png) |
 
 | Settings |
 | --- |
-| ![Settings page with language, appearance, accent color, and storage options](screenshots/settings.png) |
+| ![ZIMidex settings](screenshots/settings.png) |
 
+## ⚙️ Requirements
 
+- 🐳 Docker Engine
+- 🧩 Docker Compose v2
+- 💻 Linux, Windows, macOS, or another Docker-compatible host
+- 💾 Sufficient storage for your ZIM archives
+- 🌐 Internet access for catalog browsing, downloads, and web archiving
 
-## Features
+**Supported image architectures:** `linux/amd64` and `linux/arm64`.
 
-- Browse the Kiwix catalog and manage ZIM downloads.
-- Read locally available ZIM content in a browser.
-- Search installed archives, including an incremental local full-text/OCR index.
-- Run local OCR with Tesseract. German and English data are included in the image.
-- Optionally archive websites locally with the web archiver.
-- Persist application state, the search index, and downloaded archives in Docker volumes.
-- English is the default interface language; German, Russian, Spanish, French, Chinese, and Hebrew are also available. Hebrew uses a right-to-left layout.
+## 🚀 Installation
 
-## Install on ZimaOS
+### Option 1: Docker Compose (recommended)
 
-1. Open the custom application / Compose installation screen in ZimaOS.
-2. Paste the production Compose YAML below (or import `docker-compose.production.yml` from this repository).
-3. If you want host folders instead of Docker-managed volumes, replace the three volume source names with your ZimaOS paths. Use a read-only mount for the ZIM archive folder. Example:
-
-   ```yaml
-   volumes:
-     - /DATA/zimidex/zim:/zim:ro
-     - /DATA/zimidex/imports:/imports
-     - /DATA/zimidex/data:/data
-   ```
-
-4. Deploy the application and open `http://<server-ip>:3100`.
-
-The named volumes in the supplied production file are automatically created if absent. For bind mounts, create the host folders first and ensure the configured `PUID`/`PGID` can access them. **Never mount the original archive directory writable.**
-
-## Install with Docker Compose
-
-Download the single production YAML file (no Git installation or repository clone is needed):
+Download the production Compose file:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/em-px/zimidex/main/docker-compose.production.yml -o docker-compose.production.yml
-docker compose -f docker-compose.production.yml pull
-docker compose -f docker-compose.production.yml up -d
+curl -fsSL https://raw.githubusercontent.com/em-px/zimidex/main/docker-compose.production.yml -o docker-compose.yml
 ```
 
-Open `http://<server-ip>:3100`. This uses the prebuilt GHCR image; no source checkout or local build is needed. The image contains Python dependencies, Kiwix tools, Chromium/Playwright, Tesseract with German and English language data, and Poppler.
+Start ZIMidex:
 
-### Storage paths and volumes
+```sh
+docker compose pull
+docker compose up -d
+```
 
-The production file uses Docker-managed volumes by default:
+Open `http://your-server-ip:3100` in your browser. No local build or source checkout is required. Docker pulls the matching image for your system architecture.
+
+### Option 2: Manual Docker Compose setup
+
+Create a `docker-compose.yml`:
+
+```yaml
+services:
+  zimidex:
+    image: ghcr.io/em-px/zimidex:latest
+    container_name: zimidex
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    shm_size: 1gb
+    environment:
+      TZ: Europe/Berlin
+      PUID: 1000
+      PGID: 1000
+    volumes:
+      - ./zim:/zim:ro
+      - ./imports:/imports
+      - ./data:/data
+```
+
+Start the container:
+
+```sh
+docker compose up -d
+```
+
+## 📂 Storage & Volumes
 
 | Container path | Purpose | Access |
 | --- | --- | --- |
-| `/zim` | Existing original ZIM archives | Read-only |
-| `/imports` | Catalog downloads and managed imports | Read-write |
-| `/data` | Settings, catalog state, archive metadata, and search index | Read-write |
+| `/zim` | Existing ZIM archives | Read-only |
+| `/imports` | Downloaded and imported archives | Read/write |
+| `/data` | Settings, metadata, and search index | Read/write |
 
-Compose creates missing volumes automatically. To use host directories, replace the volume source on the matching service line with an absolute host path, as shown in the ZimaOS example. Keep `/zim:ro` read-only. Do not mount the same path as both an archive source and an import target.
+Docker-managed volumes are used by default in the supplied production Compose file. You can use regular host directories instead by changing the volume mappings.
 
-### Configuration
+⚠️ **Important:** Always mount your original ZIM archive directory as read-only (`/zim:ro`). ZIMidex does not need write access to original archives.
 
-The production Compose file supports these environment variables. Set them in the Compose UI or add a `.env` file next to the Compose file.
+## 🔧 Configuration
 
-| Variable | Default | Purpose |
+The following environment variables can be configured in Docker Compose:
+
+| Variable | Default | Description |
 | --- | --- | --- |
-| `PORT_PUBLISH` | `3100` | Host-side web port; container port remains `3100`. |
-| `TZ` | `Europe/Berlin` | Container timezone. |
-| `PUID` / `PGID` | `1000` / `1000` | Owner IDs for writable state and imports. |
-| `AUTO_UPDATE` | `true` | Enable automatic catalog/update checks. |
-| `ARCHIVER_ENABLED` | `true` | Enable the optional local web archiver. |
-| `UPDATE_HOUR` | `3` | Preferred daily update-check hour, local time. |
-| `MAX_DOWNLOADS` | `2` | Concurrent ZIM downloads. |
-| `MIN_FREE_GB` | `5` | Free-space reserve for downloads. |
-| `DEFAULT_LANGUAGES` | `deu,eng` | Default catalog language filters (comma-separated ZIM language codes). |
-| `OCR_LANGUAGES` | `deu+eng` | Tesseract OCR languages, joined with `+`. |
-| `OCR_WORKERS` | `1` | OCR/index worker count; the application limits this to 1–2. |
+| `TZ` | `Europe/Berlin` | Container timezone |
+| `PUID` | `1000` | User ID for file permissions |
+| `PGID` | `1000` | Group ID for file permissions |
+| `AUTO_UPDATE` | `true` | Automatic catalog update checks |
+| `ARCHIVER_ENABLED` | `true` | Enable the web archiver |
+| `UPDATE_HOUR` | `3` | Daily update check hour |
+| `MAX_DOWNLOADS` | `2` | Maximum concurrent downloads |
+| `MIN_FREE_GB` | `5` | Minimum reserved free disk space |
+| `DEFAULT_LANGUAGES` | `deu,eng` | Default catalog languages |
+| `OCR_LANGUAGES` | `deu+eng` | OCR language configuration |
+| `OCR_WORKERS` | `1` | Number of OCR workers |
+| `PORT_PUBLISH` | `3100` | Host-side web interface port |
 
-Only `deu` and `eng` are installed in the published image by default. Other Tesseract language codes require a corresponding language-data package in the image.
+German and English OCR language data are included in the Docker image by default.
 
-## Unraid and Portainer
+## 🔄 Updating
 
-**Unraid:** Add a Docker container using `ghcr.io/em-px/zimidex:latest`, or deploy the production Compose file through a Compose-capable plugin. Map `/zim` to the host folder containing archives as read-only, `/imports` to a writable folder, and `/data` to a persistent app-data folder. Map host port `3100` to container port `3100` and set `PUID`, `PGID`, and `TZ` to match the server.
+Update ZIMidex to the latest image:
 
-**CasaOS:** Import the production Compose YAML as a custom app. Keep `/zim` read-only and use persistent paths for `/data` and `/imports`.
+```sh
+docker compose pull
+docker compose up -d
+```
 
-**Portainer:** Choose *Stacks → Add stack*, paste or upload the production Compose file, adjust host paths if desired, and deploy. Leave `build:` out; the stack pulls the published image.
+Persistent data and downloaded archives remain intact. To use a specific release, replace `latest` with the desired version tag, for example `ghcr.io/em-px/zimidex:1.0.0`.
 
-## Development: live source files
+The GitHub Actions workflow publishes `latest` for pushes to `main` and version tags, version tags such as `1.0.0` and `1.0` for Git tags like `v1.0.0`, and a short commit tag such as `sha-abc1234` for each build.
 
-The base `docker-compose.yml` uses the published GHCR image and does not build locally. In a repository checkout, Docker Compose also loads `docker-compose.override.yml`, which mounts `./app` read-only for live development. Start or refresh the development container without rebuilding:
+## 💾 Backup & Restore
+
+We recommend backing up:
+
+- 🗄️ `/data` – Application settings, metadata, and search index.
+- 📥 `/imports` – Downloaded archives you want to keep.
+- 📚 `/zim` – Your original ZIM archive collection.
+
+Always stop the application before creating a consistent volume backup. ⚠️ Never use `docker compose down -v` for regular updates or backups, because it removes Compose-managed volumes.
+
+The production Compose file reuses the established volume names `zim-bibliothek-data`, `zim-bibliothek_zim-bibliothek-imports`, and `zim-bibliothek-files` to avoid silently switching an existing installation to empty volumes.
+
+## 🛠️ Troubleshooting
+
+**Container does not start**
+
+```sh
+docker compose logs -f
+```
+
+**Permission problems**
+
+- Check the ownership of mounted directories.
+- Adjust `PUID` and `PGID` to match your host user.
+
+**Web Archiver issues**
+
+- Ensure sufficient shared memory is available. The recommended configuration uses `shm_size: 1gb`.
+
+**OCR language errors**
+
+- The default image includes German (`deu`) and English (`eng`) language data.
+
+**Missing archives or settings after an update**
+
+- Check that persistent volumes are still correctly mounted.
+- Avoid deleting volumes when recreating containers.
+
+## 🔒 Security
+
+ZIMidex currently does not include built-in user authentication.
+
+- Only expose the application to trusted networks.
+- Do not expose port `3100` directly to the public internet.
+- Use a VPN or an appropriately secured reverse proxy for remote access.
+- Keep your Docker installation and images up to date.
+
+## 👨‍💻 Development
+
+Clone the repository:
+
+```sh
+git clone https://github.com/em-px/zimidex.git
+cd zimidex
+```
+
+The default `docker-compose.yml` uses the published GHCR image. In a repository checkout, Compose automatically loads `docker-compose.override.yml`, which mounts `./app` read-only into the container. Start without a local build:
 
 ```sh
 docker compose up -d --no-build
 ```
 
-Frontend changes under `app/static/` appear after refreshing the browser. Restart the service after changing Python files:
+- Frontend changes under `app/static/` become visible after refreshing the browser.
+- Restart the container after changing Python files:
 
 ```sh
 docker compose restart zim-bibliothek
 ```
 
-For a regular production install, use `docker-compose.production.yml` (or `docker-compose.yml` if you have downloaded that file by itself); neither requires a local build. The production file has no source-code mount. When invoking Compose with `-f docker-compose.production.yml`, do not add the development override file.
+For a production deployment without a source-code mount, use `docker-compose.production.yml` explicitly.
 
-## Update
+## 🧩 Technologies
 
-For the production Compose file:
+- 🐍 Python and aiohttp
+- 📚 Kiwix Tools
+- 🔎 SQLite with FTS5
+- 🌐 Playwright and Chromium
+- 🔤 Tesseract OCR
+- 📄 Poppler
+- 🐳 Docker and Docker Compose
 
-```sh
-docker compose -f docker-compose.production.yml pull
-docker compose -f docker-compose.production.yml up -d
-```
+## 📜 Third-Party Licenses
 
-The workflow publishes `latest` on pushes to `main` and version tags, version tags such as `1.0.0` and `1.0` for Git tags like `v1.0.0`, and an immutable short commit tag such as `sha-abc1234` for every build. Pin a specific release with a version tag, or pin an exact build with its `sha-` tag.
+- [kiwix-tools](https://github.com/kiwix/kiwix-tools) – GPL-3.0
+- [aiohttp](https://github.com/aio-libs/aiohttp) – Apache-2.0
+- [Instrument Sans](https://github.com/Instrument/instrument-sans) – SIL Open Font License 1.1
 
-## Existing local installation migration
+Please review the applicable licenses before redistributing the project or its container image.
 
-The production Compose file explicitly reuses these volume names from the existing setup:
+---
 
-- `zim-bibliothek-files` → `/zim`
-- `zim-bibliothek-data` → `/data`
-- `zim-bibliothek_zim-bibliothek-imports` → `/imports`
-
-This avoids silently creating empty replacement volumes. Before migrating:
-
-1. Back up `/data` and any non-empty import/archive storage.
-2. Stop the development service without deleting volumes: `docker compose down` (do **not** add `-v`).
-3. Start the production file: `docker compose -f docker-compose.production.yml pull` followed by `docker compose -f docker-compose.production.yml up -d`.
-4. Confirm the library, downloads, settings, and index status. If the existing volumes have different names, edit the `name:` values under `volumes:` to the names reported by `docker volume ls` before starting.
-
-The original `/zim` volume is mounted read-only. ZIMidex does not automatically move or delete original archives during migration.
-
-## Backup and restore
-
-Back up all persistent volumes while the application is stopped for a consistent copy. At minimum, preserve `/data`; also back up `/imports` if it contains managed downloads you want to keep. Preserve `/zim` separately according to your archive backup policy. Never use `docker compose down -v` as an update or backup step.
-
-Example backup of the application-data volume to a host folder:
-
-```sh
-docker compose -f docker-compose.production.yml down
-mkdir -p ./backup
-docker run --rm -v zim-bibliothek-data:/source:ro -v "$PWD/backup:/backup" alpine \
-  sh -c 'tar -C /source -czf /backup/zimidex-data.tar.gz .'
-docker compose -f docker-compose.production.yml up -d
-```
-
-Restore only into the intended volume after stopping ZIMidex. Keep a copy of the current volume before replacing any files. For custom volume names, substitute the actual name in the command.
-
-## Health, logs, and troubleshooting
-
-- Health endpoint: `http://<server-ip>:3100/api/health`.
-- Compose health status: `docker compose -f docker-compose.production.yml ps`.
-- Follow logs: `docker compose -f docker-compose.production.yml logs -f`.
-- If the app cannot write state, check host-folder ownership and adjust `PUID`/`PGID`; the container runs the application as those IDs.
-- If Chromium-based archiving fails, keep the configured shared memory (`shm_size: 1gb`) and check available RAM.
-- If OCR reports a missing language, confirm the language code and that its trained data is installed in the image. Defaults are German and English.
-- If old data appears missing after a Compose change, stop the container and verify the volume names before starting again. Do not remove any volumes while diagnosing.
-- The application has no built-in user login. Keep it on a trusted network; do not expose port `3100` directly to the public internet.
-
-## Architecture and licensing
-
-The container uses the existing `aiohttp` web application, Kiwix tools, SQLite/FTS5 search index, Playwright/Chromium, Tesseract, and Poppler. `/zim` is read-only, while app state and imports are persistent. Image publication is performed by GitHub Actions to `ghcr.io/em-px/zimidex`.
-
-Third-party components include [kiwix-tools](https://github.com/kiwix/kiwix-tools) (GPL-3.0), [aiohttp](https://github.com/aio-libs/aiohttp) (Apache-2.0), and [Instrument Sans](https://github.com/Instrument/instrument-sans) (SIL Open Font License 1.1). Review all applicable licenses before redistribution.
+<p align="center">💚 <strong>ZIMidex – Your knowledge. Your server. Your library.</strong></p>
