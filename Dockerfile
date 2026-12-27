@@ -24,7 +24,8 @@ COPY requirements.txt /tmp/requirements.txt
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN pip install --no-cache-dir -r /tmp/requirements.txt && \
     python -m playwright install --with-deps chromium && \
-    chmod -R a+rX /ms-playwright
+    chmod -R a+rX /ms-playwright && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY entrypoint.sh /entrypoint.sh
 COPY app /app

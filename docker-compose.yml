@@ -34,7 +34,8 @@ services:
 
 volumes:
   zim-bibliothek-files:
-    external: true
+    name: zim-bibliothek-files
   zim-bibliothek-data:
-    external: true
+    name: zim-bibliothek-data
   zim-bibliothek-imports:
+    name: zim-bibliothek_zim-bibliothek-imports

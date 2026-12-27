@@ -1,0 +1,36 @@
+services:
+  zim-bibliothek:
+    image: ghcr.io/em-px/zimidex:latest
+    container_name: zim-bibliothek
+    restart: unless-stopped
+    ports:
+      - "${PORT_PUBLISH:-3100}:3100"
+    shm_size: 1gb
+    stop_grace_period: 30s
+    volumes:
+      - zim-bibliothek-files:/zim:ro
+      - zim-bibliothek-imports:/imports
+      - zim-bibliothek-data:/data
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      AUTO_UPDATE: ${AUTO_UPDATE:-true}
+      IMPORT_DIR: /imports
+      ARCHIVER_ENABLED: ${ARCHIVER_ENABLED:-true}
+      UPDATE_HOUR: ${UPDATE_HOUR:-3}
+      MAX_DOWNLOADS: ${MAX_DOWNLOADS:-2}
+      MIN_FREE_GB: ${MIN_FREE_GB:-5}
+      DEFAULT_LANGUAGES: ${DEFAULT_LANGUAGES:-deu,eng}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-deu+eng}
+      OCR_WORKERS: ${OCR_WORKERS:-1}
+
+volumes:
+  # Explicit names preserve the volumes used by the existing Compose setup.
+  # Compose creates these volumes automatically for a new installation.
+  zim-bibliothek-files:
+    name: zim-bibliothek-files
+  zim-bibliothek-data:
+    name: zim-bibliothek-data
+  zim-bibliothek-imports:
+    name: zim-bibliothek_zim-bibliothek-imports
