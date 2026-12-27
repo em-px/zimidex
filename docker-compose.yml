@@ -1,0 +1,40 @@
+name: zim-bibliothek
+
+services:
+  zim-bibliothek:
+    build: .
+    image: zim-bibliothek:1.0.0
+    container_name: zim-bibliothek
+    restart: unless-stopped
+    ports:
+      # Links der Port im Browser. Nur die linke Zahl ändern.
+      - "3100:3100"
+    shm_size: "1gb"
+    volumes:
+      # SPEICHERORT der ZIM-Dateien: nur den Teil links vom Doppelpunkt ändern.
+      - zim-bibliothek-files:/zim:ro
+      - zim-bibliothek-imports:/imports
+      # Kleine App-Daten (Katalog, Symbole, Download-Liste).
+      - zim-bibliothek-data:/data
+    environment:
+      TZ: Europe/Berlin
+      # Besitzer neuer Dateien. Eigene Werte zeigt der Befehl "id".
+      PUID: "1000"
+      PGID: "1000"
+      # Updates automatisch laden und die alte Version danach ersetzen.
+      AUTO_UPDATE: "true"
+      IMPORT_DIR: /imports
+      ARCHIVER_ENABLED: "true"
+      UPDATE_HOUR: "3"
+      # Gleichzeitige Downloads und Speicherplatz, der immer frei bleiben soll.
+      MAX_DOWNLOADS: "2"
+      MIN_FREE_GB: "5"
+      # Vorauswahl im Katalog (dreistellige Sprachcodes).
+      DEFAULT_LANGUAGES: "deu,eng"
+
+volumes:
+  zim-bibliothek-files:
+    external: true
+  zim-bibliothek-data:
+    external: true
+  zim-bibliothek-imports:

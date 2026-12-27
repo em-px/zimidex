@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ZIMidex</title>
+<link rel="icon" type="image/png" href="/static/zimidex-logo.png">
+<link rel="preload" href="/static/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="top">
+  <a class="brand" href="#/library"><img src="/static/zimidex-logo.png" alt="" aria-hidden="true"> <span>ZIMidex</span></a>
+  <form id="header-search" role="search" aria-label="Globale Suche">
+    <label class="sr-only" for="header-search-input">In allen Archiven suchen</label>
+    <input id="header-search-input" type="search" placeholder="In allen Archiven suchen …" autocomplete="off">
+    <kbd aria-hidden="true">/</kbd>
+    <button class="btn primary" type="submit">Suchen</button>
+  </form>
+  <nav aria-label="Hauptnavigation">
+    <a href="#/library" data-nav="bibliothek">Bibliothek</a>
+    <a href="#/catalog" data-nav="katalog">Katalog</a>
+    <a href="#/downloads" data-nav="downloads">Downloads<span id="badge" class="badge" hidden></span></a>
+    <a href="#/web-archiver" data-nav="archiver">Webseitenarchiv</a>
+    <a href="#/settings" data-nav="einstellungen">Einstellungen</a>
+  </nav>
+</header>
+<p id="notice" class="notice" role="alert" hidden></p>
+<main id="main" tabindex="-1"></main>
+<dialog id="dialog">
+  <form method="dialog">
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-text"></p>
+    <div class="row end">
+      <button class="btn" value="no" autofocus>Abbrechen</button>
+      <button class="btn danger" value="yes">Löschen</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

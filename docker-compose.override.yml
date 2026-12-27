@@ -1,0 +1,4 @@
+services:
+  zim-bibliothek:
+    volumes:
+      - ./app:/app:ro
