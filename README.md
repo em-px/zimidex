@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="app/static/zimidex-logo.png" alt="ZIMidex logo" width="180">
+</p>
+
 # 💻 ZIMidex
 **Your personal library for ZIM archives.**
 
