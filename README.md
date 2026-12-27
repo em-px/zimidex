@@ -16,7 +16,7 @@ These are real captures of the current application. Screens are arranged in two 
 | --- |
 | ![Settings page with language, appearance, accent color, and storage options](screenshots/settings.png) |
 
-**More screenshots pending:** Global Search, ZIM Reader, and OCR / Indexing. The current library has no downloaded ZIM archives, so there is no genuine reader or OCR/indexing content to capture yet.
+
 
 ## ✨ Features
 
