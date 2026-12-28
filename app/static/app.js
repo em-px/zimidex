@@ -174,6 +174,38 @@ Object.assign(UI_TEXT, {
   "In allen Archiven suchen …": ["Search all archives …", "Поиск по всем архивам …", "Buscar en todos los archivos …", "Rechercher dans toutes les archives …", "搜索所有存档 …"],
   "Anzeigeeinstellungen": ["Display settings", "Настройки отображения", "Ajustes de visualización", "Paramètres d’affichage", "显示设置"]
 });
+Object.assign(UI_TEXT, {
+  "Automatische ZIM-Updates": ["Automatic ZIM updates", "Автоматические обновления ZIM", "Actualizaciones automáticas de ZIM", "Mises à jour automatiques des ZIM", "ZIM 自动更新"],
+  "Prüft den Kiwix-Katalog und lädt verfügbare neuere Versionen deiner installierten Archive.": ["Checks the Kiwix catalog and downloads newer versions of your installed archives when available.", "Проверяет каталог Kiwix и загружает новые версии установленных архивов, если они доступны.", "Comprueba el catálogo de Kiwix y descarga, cuando estén disponibles, versiones más recientes de tus archivos instalados.", "Vérifie le catalogue Kiwix et télécharge les versions plus récentes de vos archives installées lorsqu’elles sont disponibles.", "检查 Kiwix 目录，并在有更新时下载已安装档案的新版本。"],
+  "Automatische Archiv-Updates aktivieren": ["Enable automatic archive updates", "Включить автоматические обновления архивов", "Activar las actualizaciones automáticas de archivos", "Activer les mises à jour automatiques des archives", "启用档案自动更新"],
+  "Eingeschaltet": ["On", "Включено", "Activadas", "Activées", "已开启"],
+  "Ausgeschaltet": ["Off", "Выключено", "Desactivadas", "Désactivées", "已关闭"],
+  "Update-Frequenz": ["Update frequency", "Частота обновлений", "Frecuencia de actualización", "Fréquence des mises à jour", "更新频率"],
+  "Frequenz": ["Frequency", "Частота", "Frecuencia", "Fréquence", "频率"],
+  "Täglich": ["Daily", "Ежедневно", "Diariamente", "Quotidiennement", "每天"],
+  "Wöchentlich": ["Weekly", "Еженедельно", "Semanalmente", "Chaque semaine", "每周"],
+  "Monatlich": ["Monthly", "Ежемесячно", "Mensualmente", "Mensuellement", "每月"],
+  "Update-Einstellungen gespeichert.": ["Update settings saved.", "Настройки обновлений сохранены.", "Ajustes de actualización guardados.", "Paramètres de mise à jour enregistrés.", "更新设置已保存。"],
+  "Update-Frequenz gespeichert.": ["Update frequency saved.", "Частота обновлений сохранена.", "Frecuencia de actualización guardada.", "Fréquence des mises à jour enregistrée.", "更新频率已保存。"],
+  "Sprache und Darstellung werden nur in diesem Browser gespeichert. Update-Einstellungen gelten für alle Nutzer dieser ZIMidex-Instanz.": ["Language and appearance settings are saved only in this browser. Update settings apply to everyone using this ZIMidex instance.", "Язык и внешний вид сохраняются только в этом браузере. Настройки обновлений действуют для всех пользователей этого экземпляра ZIMidex.", "El idioma y la apariencia solo se guardan en este navegador. Los ajustes de actualización se aplican a todos los usuarios de esta instancia de ZIMidex.", "La langue et l’apparence sont enregistrées uniquement dans ce navigateur. Les paramètres de mise à jour s’appliquent à tous les utilisateurs de cette instance de ZIMidex.", "语言和外观设置仅保存在此浏览器中。更新设置适用于此 ZIMidex 实例的所有用户。"],
+  "Automatische Updates täglich. Zuletzt geprüft: {when}.": ["Automatic updates daily. Last checked: {when}.", "Автоматические обновления ежедневно. Последняя проверка: {when}.", "Actualizaciones automáticas diarias. Última comprobación: {when}.", "Mises à jour automatiques quotidiennes. Dernière vérification : {when}.", "自动更新：每天。上次检查：{when}。"],
+  "Automatische Updates wöchentlich. Zuletzt geprüft: {when}.": ["Automatic updates weekly. Last checked: {when}.", "Автоматические обновления еженедельно. Последняя проверка: {when}.", "Actualizaciones automáticas semanales. Última comprobación: {when}.", "Mises à jour automatiques hebdomadaires. Dernière vérification : {when}.", "自动更新：每周。上次检查：{when}。"],
+  "Automatische Updates monatlich. Zuletzt geprüft: {when}.": ["Automatic updates monthly. Last checked: {when}.", "Автоматические обновления ежемесячно. Последняя проверка: {when}.", "Actualizaciones automáticas mensuales. Última comprobación: {when}.", "Mises à jour automatiques mensuelles. Dernière vérification : {when}.", "自动更新：每月。上次检查：{when}。"]
+});
+Object.assign(HEBREW_TEXT, {
+  "Automatische ZIM-Updates": "עדכוני ZIM אוטומטיים",
+  "Prüft den Kiwix-Katalog und lädt verfügbare neuere Versionen deiner installierten Archive.": "בודק את קטלוג Kiwix ומוריד גרסאות חדשות יותר של הארכיונים המותקנים כשיש כאלה.",
+  "Automatische Archiv-Updates aktivieren": "הפעלת עדכונים אוטומטיים לארכיונים",
+  "Eingeschaltet": "מופעל", "Ausgeschaltet": "כבוי", "Update-Frequenz": "תדירות העדכונים", "Frequenz": "תדירות",
+  "Täglich": "יומי", "Wöchentlich": "שבועי", "Monatlich": "חודשי",
+  "Update-Einstellungen gespeichert.": "הגדרות העדכון נשמרו.", "Update-Frequenz gespeichert.": "תדירות העדכון נשמרה."
+});
+Object.assign(HEBREW_TEXT, {
+  "Sprache und Darstellung werden nur in diesem Browser gespeichert. Update-Einstellungen gelten für alle Nutzer dieser ZIMidex-Instanz.": "הגדרות השפה והמראה נשמרות בדפדפן זה בלבד. הגדרות העדכון חלות על כל המשתמשים במופע ZIMidex זה.",
+  "Automatic updates daily. Last checked: {when}.": "עדכונים אוטומטיים מדי יום. בדיקה אחרונה: {when}.",
+  "Automatic updates weekly. Last checked: {when}.": "עדכונים אוטומטיים מדי שבוע. בדיקה אחרונה: {when}.",
+  "Automatic updates monthly. Last checked: {when}.": "עדכונים אוטומטיים מדי חודש. בדיקה אחרונה: {when}."
+});
 function tr(value) {
   if (typeof value !== "string") return value;
   const text = repairUtf8(value), language = getPrefs().language || "en";
@@ -266,18 +298,18 @@ function showSettings() {
   main.querySelector(".settings-grid").append(storageCard());
 }
 function updateSettingsCard() {
-  const enabled = el("input", { type: "checkbox", checked: !!status?.auto_update, "aria-label": "Automatische Archiv-Updates aktivieren", onchange: async e => {
-    try { await api("settings/updates", "POST", { enabled: e.target.checked, frequency: frequency.value }); await poll(); route(); toast("Update-Einstellungen gespeichert."); }
+  const enabled = el("input", { type: "checkbox", checked: !!status?.auto_update, "aria-label": tr("Automatische Archiv-Updates aktivieren"), onchange: async e => {
+    try { await api("settings/updates", "POST", { enabled: e.target.checked, frequency: frequency.value }); await poll(); route(); toast(tr("Update-Einstellungen gespeichert.")); }
     catch (error) { e.target.checked = !e.target.checked; toast(error.message); }
   } });
-  const toggle = el("label", { className: "update-toggle" }, enabled, el("span", {}, status?.auto_update ? "Eingeschaltet" : "Ausgeschaltet"));
-  const frequency = el("select", { "aria-label": "Update-Frequenz", disabled: !status?.auto_update, onchange: async e => {
-    try { await api("settings/updates", "POST", { enabled: !!status?.auto_update, frequency: e.target.value }); await poll(); route(); toast("Update-Frequenz gespeichert."); }
+  const toggle = el("label", { className: "update-toggle" }, enabled, el("span", {}, tr(status?.auto_update ? "Eingeschaltet" : "Ausgeschaltet")));
+  const frequency = el("select", { "aria-label": tr("Update-Frequenz"), disabled: !status?.auto_update, onchange: async e => {
+    try { await api("settings/updates", "POST", { enabled: !!status?.auto_update, frequency: e.target.value }); await poll(); route(); toast(tr("Update-Frequenz gespeichert.")); }
     catch (error) { toast(error.message); }
   } }, [["daily", "Täglich"], ["weekly", "Wöchentlich"], ["monthly", "Monatlich"]]
-    .map(([value, name]) => el("option", { value, selected: (status?.update_frequency || "daily") === value }, name)));
-  const controls = el("div", { className: "update-controls" }, toggle, el("label", {}, "Frequenz", frequency));
-  return settingCard("Automatische ZIM-Updates", "Prüft den Kiwix-Katalog und lädt verfügbare neuere Versionen deiner installierten Archive.", controls, "updates");
+    .map(([value, name]) => el("option", { value, selected: (status?.update_frequency || "daily") === value }, tr(name))));
+  const controls = el("div", { className: "update-controls" }, toggle, el("label", {}, tr("Frequenz"), frequency));
+  return settingCard(tr("Automatische ZIM-Updates"), tr("Prüft den Kiwix-Katalog und lädt verfügbare neuere Versionen deiner installierten Archive."), controls, "updates");
 }
 function storageCard() {
   const zimBytes = status?.zim_bytes;
@@ -495,9 +527,10 @@ function system() {
   if (!s) return "";
   const when = t => t ? new Date(t * 1000).toLocaleString(LOCALE[getPrefs().language] || "en-US", { dateStyle: "medium", timeStyle: "short" }) : tr("noch nie");
   const frequency = { daily: "täglich", weekly: "wöchentlich", monthly: "monatlich" }[s.update_frequency] || "täglich";
-  const updateStatus = s.auto_update
-    ? `Automatische Updates ${frequency}. Zuletzt geprüft: ${when(s.last_update)}.`
-    : `Automatische Updates sind ausgeschaltet. Zuletzt geprüft: ${when(s.last_update)}.`;
+  const updateTemplate = s.auto_update
+    ? `Automatische Updates ${frequency}. Zuletzt geprüft: {when}.`
+    : "Automatische Updates sind ausgeschaltet. Zuletzt geprüft: {when}.";
+  const updateStatus = tr(updateTemplate).replace("{when}", when(s.last_update));
   return el("section", { className: "system row" }, el("p", { className: "sub", style: "flex:1 1 18rem" },
     updateStatus),
     el("button", { className: "btn", onclick: e => act(e.target, async () => {
