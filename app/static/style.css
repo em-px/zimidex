@@ -116,3 +116,4 @@ input,select{border-radius:9px}input:focus-visible,select:focus-visible{outline:
 :root[dir=rtl] body{direction:rtl}
 :root[dir=rtl] .skip{left:auto;right:-999px}
 :root[dir=rtl] .skip:focus{left:auto;right:.5rem}
+.update-controls{grid-column:1/-1;display:grid;gap:.8rem}.update-controls>label:last-child{display:grid;gap:.35rem;color:var(--muted);font-size:.875rem}.update-toggle{display:flex;align-items:center;gap:.55rem;color:var(--ink)}.update-toggle input{width:1.1rem;height:1.1rem;min-height:0;padding:0;accent-color:var(--accent)}

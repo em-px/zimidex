@@ -260,9 +260,24 @@ function showSettings() {
     el("section", { className: "settings-grid", "aria-label": tr("Anzeigeeinstellungen") },
       settingCard("Sprache", "Wähle die Sprache der Benutzeroberfläche.", language, "language"),
       settingCard("Darstellung", "Hell, dunkel oder passend zu deinem System.", theme, "theme"),
-      settingCard("Akzentfarbe", "Wähle die Farbpalette für Schaltflächen und Hervorhebungen.", palette, "palette")),
-    el("p", { className: "settings-note" }, "Die Einstellungen werden nur in diesem Browser gespeichert."));
+      settingCard("Akzentfarbe", "Wähle die Farbpalette für Schaltflächen und Hervorhebungen.", palette, "palette"),
+      updateSettingsCard()),
+    el("p", { className: "settings-note" }, "Sprache und Darstellung werden nur in diesem Browser gespeichert. Update-Einstellungen gelten für alle Nutzer dieser ZIMidex-Instanz."));
   main.querySelector(".settings-grid").append(storageCard());
+}
+function updateSettingsCard() {
+  const enabled = el("input", { type: "checkbox", checked: !!status?.auto_update, "aria-label": "Automatische Archiv-Updates aktivieren", onchange: async e => {
+    try { await api("settings/updates", "POST", { enabled: e.target.checked, frequency: frequency.value }); await poll(); route(); toast("Update-Einstellungen gespeichert."); }
+    catch (error) { e.target.checked = !e.target.checked; toast(error.message); }
+  } });
+  const toggle = el("label", { className: "update-toggle" }, enabled, el("span", {}, status?.auto_update ? "Eingeschaltet" : "Ausgeschaltet"));
+  const frequency = el("select", { "aria-label": "Update-Frequenz", disabled: !status?.auto_update, onchange: async e => {
+    try { await api("settings/updates", "POST", { enabled: !!status?.auto_update, frequency: e.target.value }); await poll(); route(); toast("Update-Frequenz gespeichert."); }
+    catch (error) { toast(error.message); }
+  } }, [["daily", "Täglich"], ["weekly", "Wöchentlich"], ["monthly", "Monatlich"]]
+    .map(([value, name]) => el("option", { value, selected: (status?.update_frequency || "daily") === value }, name)));
+  const controls = el("div", { className: "update-controls" }, toggle, el("label", {}, "Frequenz", frequency));
+  return settingCard("Automatische ZIM-Updates", "Prüft den Kiwix-Katalog und lädt verfügbare neuere Versionen deiner installierten Archive.", controls, "updates");
 }
 function storageCard() {
   const zimBytes = status?.zim_bytes;
@@ -349,7 +364,7 @@ async function deleteStorageBooks(books) {
   await poll();
 }
 function settingCard(title, description, control, icon) {
-  return el("section", { className: "setting-card" }, el("div", { className: "setting-icon", "aria-hidden": "true" }, { language: "文", theme: "◐", palette: "◈" }[icon]),
+  return el("section", { className: "setting-card" }, el("div", { className: "setting-icon", "aria-hidden": "true" }, { language: "文", theme: "◐", palette: "◈", updates: "↻" }[icon]),
     el("div", { className: "setting-copy" }, el("h2", {}, title), el("p", { className: "sub" }, description)), control);
 }
 
@@ -479,10 +494,10 @@ function system() {
   const s = status;
   if (!s) return "";
   const when = t => t ? new Date(t * 1000).toLocaleString(LOCALE[getPrefs().language] || "en-US", { dateStyle: "medium", timeStyle: "short" }) : tr("noch nie");
-  const template = s.auto_update
-    ? tr("Automatische Updates täglich um {time}. Zuletzt geprüft: {when}.")
-    : tr("Automatische Updates sind ausgeschaltet. Zuletzt geprüft: {when}.");
-  const updateStatus = template.replace("{time}", `${String(s.update_hour).padStart(2, "0")}:00`).replace("{when}", when(s.last_update));
+  const frequency = { daily: "täglich", weekly: "wöchentlich", monthly: "monatlich" }[s.update_frequency] || "täglich";
+  const updateStatus = s.auto_update
+    ? `Automatische Updates ${frequency}. Zuletzt geprüft: ${when(s.last_update)}.`
+    : `Automatische Updates sind ausgeschaltet. Zuletzt geprüft: ${when(s.last_update)}.`;
   return el("section", { className: "system row" }, el("p", { className: "sub", style: "flex:1 1 18rem" },
     updateStatus),
     el("button", { className: "btn", onclick: e => act(e.target, async () => {

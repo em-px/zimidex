@@ -133,6 +133,7 @@ class Library:
         self.installed, self.broken, self.signature = {}, [], None
         self.downloads, self.tasks = {}, {}
         self.storage_error, self.last_update = None, 0
+        self.auto_update, self.update_frequency = AUTO_UPDATE, "daily"
         self.kiwix = None
         self.scan_lock, self.catalog_lock = asyncio.Lock(), asyncio.Lock()
         self.closing = False
@@ -150,6 +151,10 @@ class Library:
             try:
                 state = json.loads((DATA_DIR / "state.json").read_text())
                 self.last_update = state.get("last_update", 0)
+                self.auto_update = state.get("auto_update", AUTO_UPDATE)
+                self.update_frequency = state.get("update_frequency", "daily")
+                if self.update_frequency not in ("daily", "weekly", "monthly"):
+                    self.update_frequency = "daily"
                 for d in state.get("downloads", []):
                     if d["status"] in ACTIVE:
                         d["status"] = "queued"
@@ -159,7 +164,8 @@ class Library:
                 log.error("state.json ist beschädigt und wird neu angelegt: %s", e)
 
     def save(self):
-        data = {"last_update": self.last_update, "downloads": list(self.downloads.values())}
+        data = {"last_update": self.last_update, "auto_update": self.auto_update,
+                "update_frequency": self.update_frequency, "downloads": list(self.downloads.values())}
         try:
             write_atomic(DATA_DIR / "state.json", json.dumps(data, ensure_ascii=False).encode())
         except OSError as e:
@@ -519,8 +525,10 @@ class Library:
                     await self.search_index.enqueue(uid, book["path"])
                 now = time.time()
                 age = now - max(self.last_update, 0)
-                due = (time.localtime().tm_hour == UPDATE_HOUR and age > 7200) or age > 36 * 3600
-                if AUTO_UPDATE and due and now - getattr(self, "last_try", 0) > 1800:
+                interval = {"daily": 24 * 3600, "weekly": 7 * 24 * 3600,
+                            "monthly": 30 * 24 * 3600}[self.update_frequency]
+                due = age >= interval
+                if self.auto_update and due and now - getattr(self, "last_try", 0) > 1800:
                     self.last_try = now
                     await self.run_updates()
                 elif now - self.catalog_time > 24 * 3600 and now - getattr(self, "last_try", 0) > 1800:
@@ -588,12 +596,27 @@ async def status(_):
         "version": VERSION, "disk": disk, "storage_error": L.storage_error,
         "catalog": {"count": len(L.catalog), "time": L.catalog_time, "error": L.catalog_error,
                     "loading": L.catalog_lock.locked()},
-        "auto_update": AUTO_UPDATE, "update_hour": UPDATE_HOUR, "last_update": L.last_update,
+        "auto_update": L.auto_update, "update_frequency": L.update_frequency, "last_update": L.last_update,
         "default_languages": DEFAULT_LANGUAGES, "archiver_enabled": ARCHIVER_ENABLED,
         "installed": {uid: b["content"] for uid, b in L.installed.items()},
         "zim_bytes": sum(b["size"] for b in L.installed.values()),
         "downloads": sorted(({k: v for k, v in d.items() if k != "url"} for d in L.downloads.values()),
                             key=lambda d: -d["added"])})
+
+
+@routes.post("/api/settings/updates")
+async def update_settings(request):
+    try:
+        data = await request.json()
+        enabled = data["enabled"]
+        frequency = data["frequency"]
+    except (ValueError, KeyError, TypeError):
+        raise UserError("Ungültige Einstellungen.")
+    if not isinstance(enabled, bool) or frequency not in ("daily", "weekly", "monthly"):
+        raise UserError("Ungültige Einstellungen.")
+    L.auto_update, L.update_frequency = enabled, frequency
+    L.save()
+    return web.json_response({"ok": True, "auto_update": enabled, "update_frequency": frequency})
 
 
 @routes.get("/api/library")

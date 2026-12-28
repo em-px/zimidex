@@ -115,9 +115,9 @@ The following environment variables can be configured in Docker Compose:
 | `TZ` | `Europe/Berlin` | Container timezone |
 | `PUID` | `1000` | User ID for file permissions |
 | `PGID` | `1000` | Group ID for file permissions |
-| `AUTO_UPDATE` | `true` | Automatic catalog update checks |
+| `AUTO_UPDATE` | `true` | Default for automatic installed-archive updates (overridden by Settings) |
 | `ARCHIVER_ENABLED` | `true` | Enable the web archiver |
-| `UPDATE_HOUR` | `3` | Daily update check hour |
+| `UPDATE_HOUR` | `3` | Legacy setting; update frequency is configured in Settings |
 | `MAX_DOWNLOADS` | `2` | Maximum concurrent downloads |
 | `MIN_FREE_GB` | `5` | Minimum reserved free disk space |
 | `DEFAULT_LANGUAGES` | `deu,eng` | Default catalog languages |
