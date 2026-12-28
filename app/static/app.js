@@ -116,6 +116,8 @@ Object.assign(UI_TEXT, {
   "Dateiname suchen": ["Search file names", "Поиск файлов", "Buscar archivos", "Rechercher des fichiers", "搜索文件名"],
   "Alle angezeigten auswählen": ["Select all shown", "Выбрать все показанные", "Seleccionar todos los mostrados", "Tout sélectionner", "全选当前结果"],
   "Auswahl löschen": ["Delete selected", "Удалить выбранное", "Eliminar selección", "Supprimer la sélection", "删除所选项"],
+  "Löschen läuft …": ["Deleting…", "Удаление…", "Eliminando…", "Suppression en cours…", "正在删除…"],
+  "Löschung abgeschlossen.": ["Deletion complete.", "Удаление завершено.", "Eliminación completada.", "Suppression terminée.", "删除完成。"],
   "Keine Dateien gefunden.": ["No files found.", "Файлы не найдены.", "No se encontraron archivos.", "Aucun fichier trouvé.", "未找到文件。"],
   "Keine geladenen Dateien vorhanden.": ["There are no downloaded files.", "Нет загруженных файлов.", "No hay archivos descargados.", "Aucun fichier téléchargé.", "没有已下载的文件。"],
   "Schließen": ["Close", "Закрыть", "Cerrar", "Fermer", "关闭"],
@@ -146,7 +148,7 @@ const HEBREW_TEXT = {
   "Website-URL": "כתובת האתר", "Archivierungsoptionen": "אפשרויות ארכוב", "Website-Inhalte": "תוכן האתר", "HTML und Seitenstruktur": "HTML ומבנה הדפים", "CSS und Stylesheets": "CSS וגיליונות סגנון",
   "JavaScript-Dateien": "קובצי JavaScript", "Bilder und Grafiken": "תמונות וגרפיקה", "Videos": "סרטונים", "Audio-Dateien": "קובצי שמע", "Schriftarten und Webfonts": "גופנים וגופני רשת", "SVG-Dateien und Icons": "קובצי SVG וסמלים", "PDF-Dokumente": "מסמכי PDF",
   "Metadaten und SEO-Informationen": "מטא־נתונים ומידע SEO", "JavaScript-Modus": "מצב JavaScript", "JavaScript deaktiviert": "JavaScript מושבת", "Auf Netzwerkaktivität warten": "המתנה לסיום פעילות הרשת", "Lazy-Loading-Inhalte erfassen": "שמירת תוכן בטעינה עצלה",
-  "Speicherplatz": "אחסון", "Belegt": "בשימוש", "Speicherplatz freigeben": "פינוי מקום", "Dateiname suchen": "חיפוש שמות קבצים", "Alle angezeigten auswählen": "בחירת כל הפריטים המוצגים", "Auswahl löschen": "מחיקת הפריטים שנבחרו",
+  "Speicherplatz": "אחסון", "Belegt": "בשימוש", "Speicherplatz freigeben": "פינוי מקום", "Dateiname suchen": "חיפוש שמות קבצים", "Alle angezeigten auswählen": "בחירת כל הפריטים המוצגים", "Auswahl löschen": "מחיקת הפריטים שנבחרו", "Löschen läuft …": "המחיקה מתבצעת…", "Löschung abgeschlossen.": "המחיקה הושלמה.",
   "Keine Dateien gefunden.": "לא נמצאו קבצים.", "Keine geladenen Dateien vorhanden.": "אין קבצים שהורדו.", "Schließen": "סגירה", "Datei löschen?": "למחוק את הקובץ?", "Auswahl löschen?": "למחוק את הקבצים שנבחרו?",
   "Diese Dateien werden endgültig vom Speicher entfernt.": "קבצים אלה יוסרו מהאחסון לצמיתות.", "Dateien gelöscht.": "הקבצים נמחקו.", "queued": "בתור", "running": "פועל", "paused": "מושהה", "done": "הושלם", "error": "שגיאה", "cancelled": "בוטל", "interrupted": "הופסק",
   "Keine Webseiten archiviert.": "לא נשמרו אתרים בארכיון.", "Pause": "השהיה", "Fortsetzen": "המשך", "Erneut versuchen": "ניסיון חוזר", "Entfernen": "הסרה", "Ausblenden": "הסתרה", "Fertig": "הושלם", "Fehler": "שגיאה",
@@ -279,17 +281,24 @@ async function openStorageDialog() {
   const selected = new Set();
   const search = el("input", { type: "search", placeholder: "Dateiname suchen", autocomplete: "off" });
   const list = el("ul", { className: "storage-list" });
+  const feedback = el("p", { className: "storage-feedback sub", role: "status", "aria-live": "polite" });
+  const showFeedback = (text, isError = false) => {
+    feedback.textContent = isError ? text : tr(text);
+    feedback.classList.toggle("err", isError);
+  };
   const count = el("p", { className: "sub", "aria-live": "polite" }, "0 ausgewählt");
   const selectAll = el("input", { type: "checkbox", onchange: () => {
     visibleBooks().forEach(book => selectAll.checked ? selected.add(book.id) : selected.delete(book.id));
     renderRows();
   } });
   const bulkButton = el("button", { className: "btn danger", type: "button", disabled: true, onclick: async e => {
+    const button = e.currentTarget;
     const targets = books.filter(book => selected.has(book.id));
     if (!targets.length || !await confirmStorageDelete(targets)) return;
-    e.currentTarget.disabled = true;
-    try { await deleteStorageBooks(targets); books = books.filter(book => !selected.has(book.id)); selected.clear(); await route(); renderRows(); }
-    catch (error) { toast(error.message); e.currentTarget.disabled = false; }
+    button.disabled = true;
+    showFeedback("Löschen läuft …");
+    try { await deleteStorageBooks(targets); books = books.filter(book => !selected.has(book.id)); selected.clear(); await route(); renderRows(); showFeedback("Löschung abgeschlossen."); }
+    catch (error) { showFeedback(error.message, true); button.disabled = false; }
   } }, "Auswahl löschen");
   const visibleBooks = () => {
     const locale = LOCALE[getPrefs().language] || "de-DE", query = search.value.trim().toLocaleLowerCase(locale);
@@ -310,10 +319,12 @@ async function openStorageDialog() {
       } }),
       el("span", { className: "storage-row-title" }, book.title || book.file, el("span", { className: "storage-row-size" }, size(book.size))),
       el("button", { className: "btn plain danger", type: "button", onclick: async e => {
+        const button = e.currentTarget;
         if (!await confirmStorageDelete([book])) return;
-        e.currentTarget.disabled = true;
-        try { await deleteStorageBooks([book]); books = books.filter(item => item.id !== book.id); selected.delete(book.id); await route(); renderRows(); }
-        catch (error) { toast(error.message); e.currentTarget.disabled = false; }
+        button.disabled = true;
+        showFeedback("Löschen läuft …");
+        try { await deleteStorageBooks([book]); books = books.filter(item => item.id !== book.id); selected.delete(book.id); await route(); renderRows(); showFeedback("Löschung abgeschlossen."); }
+        catch (error) { showFeedback(error.message, true); button.disabled = false; }
       } }, "Löschen"))) : [el("li", { className: "storage-row" }, el("p", { className: "sub" }, books.length ? "Keine Dateien gefunden." : "Keine geladenen Dateien vorhanden."))]));
     updateActions();
   }
@@ -321,7 +332,7 @@ async function openStorageDialog() {
   const close = el("button", { className: "btn plain", type: "button", onclick: () => dialog.close() }, "Schließen");
   dialog.append(el("div", { className: "storage-dialog-head" }, el("h2", {}, "Speicherplatz freigeben"), close),
     el("label", { className: "storage-search" }, "Suche", search),
-    el("label", { className: "storage-select-all" }, selectAll, "Alle angezeigten auswählen"), list,
+    el("label", { className: "storage-select-all" }, selectAll, "Alle angezeigten auswählen"), list, feedback,
     el("div", { className: "storage-dialog-actions" }, count, bulkButton));
   dialog.addEventListener("close", () => dialog.remove(), { once: true });
   renderRows(); document.body.append(dialog); dialog.showModal();
@@ -335,7 +346,6 @@ async function confirmStorageDelete(books) {
 }
 async function deleteStorageBooks(books) {
   for (const book of books) await api(`library/${book.id}`, "DELETE");
-  toast(books.length === 1 ? "Datei gelöscht." : `${books.length} ${tr("Dateien gelöscht.")}`);
   await poll();
 }
 function settingCard(title, description, control, icon) {
