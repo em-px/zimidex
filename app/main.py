@@ -487,6 +487,7 @@ class Library:
         await self.scan()
         if d["id"] not in self.installed:
             raise UserError("Die Datei ist geladen, der Reader konnte sie aber nicht öffnen.")
+        await self.search_index.enqueue(d["id"], target)
         # Erst wenn die neue Version nachweislich lesbar ist, wird die alte entfernt.
         if old and Path(old["path"]) != target:
             try:

@@ -52,6 +52,7 @@ class ZimSearchIndex:
         self.languages = languages
         self.worker_count = max(1, min(2, int(workers)))
         self.queue = asyncio.Queue(maxsize=32)
+        self.pending = set()
         self.tasks = []
         self.lock = threading.Lock()
         self._init_db()
@@ -103,8 +104,11 @@ class ZimSearchIndex:
         self.tasks.clear()
 
     async def enqueue(self, archive_id, path):
+        if archive_id in self.pending:
+            return False
         try:
             self.queue.put_nowait((archive_id, str(path)))
+            self.pending.add(archive_id)
             return True
         except asyncio.QueueFull:
             return False
@@ -121,6 +125,7 @@ class ZimSearchIndex:
                 with self.db() as db:
                     db.execute("UPDATE archive_index SET status='failed',error=?,updated=unixepoch() WHERE id=?", (str(exc)[:1000], archive_id))
             finally:
+                self.pending.discard(archive_id)
                 self.queue.task_done()
 
     def _ocr_image(self, data, suffix):
@@ -162,8 +167,16 @@ class ZimSearchIndex:
         total, done = zim.entry_count, 0
         with self.db() as db:
             db.execute("UPDATE archive_index SET total=? WHERE id=?", (total, archive_id))
+        iterator = getattr(zim, "iter_efficient", None)
+        if iterator:
+            entries = iterator()
+        else:
+            # libzim 3.x exposes entry lookup by numeric id but is not iterable.
+            # Newer releases provide iter_efficient(); keep compatibility with
+            # the project's pinned libzim 3.13.x using its existing id lookup.
+            entries = (zim._get_entry_by_id(entry_id) for entry_id in range(zim.entry_count))
         with self.lock:
-            for entry in zim:
+            for entry in entries:
                 done += 1
                 try:
                     item = entry.get_item()
@@ -203,9 +216,13 @@ class ZimSearchIndex:
             db.execute("UPDATE archive_index SET status='completed',done=?,updated=unixepoch() WHERE id=?", (done, archive_id))
 
     def search(self, query, archive=None, source=None, limit=25, offset=0):
-        terms = query.strip()
-        if not terms:
+        # FTS5 treats punctuation and operators in MATCH expressions as syntax.
+        # Search-box input is plain text, so turn it into quoted tokens instead
+        # of letting characters such as '+', ':', or quotes break the request.
+        tokens = re.findall(r"\w+", query, flags=re.UNICODE)
+        if not tokens:
             return {"total": 0, "items": []}
+        terms = " AND ".join(f'"{token}"' for token in tokens)
         clauses, params = ["document_fts MATCH ?"], [terms]
         if archive:
             clauses.append("document_fts.archive_id=?"); params.append(archive)

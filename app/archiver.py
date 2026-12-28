@@ -53,10 +53,31 @@ def now():
 
 
 def clean_options(raw):
-    opts = {**DEFAULTS, **(raw or {})}
-    opts["include"] = {**DEFAULTS["include"], **(raw or {}).get("include", {})}
+    raw = raw if isinstance(raw, dict) else {}
+    opts = {**DEFAULTS, **raw}
+    include = raw.get("include")
+    include = include if isinstance(include, dict) else {}
+    opts["include"] = {**DEFAULTS["include"], **include}
     opts["js_mode"] = opts["js_mode"] if opts["js_mode"] in ("off", "render", "source") else "render"
     opts["depth_mode"] = opts["depth_mode"] if opts["depth_mode"] in ("url", "resources", "internal", "domain", "subdomains") else "resources"
+    for key in (
+        "network_idle", "lazy_loading", "infinite_scroll", "screenshot", "pdf_export",
+        "warc_export", "respect_robots",
+    ):
+        value = opts.get(key)
+        if isinstance(value, str):
+            opts[key] = value.strip().lower() in ("1", "true", "yes", "on")
+        else:
+            opts[key] = bool(value)
+    for key in opts["include"]:
+        value = opts["include"][key]
+        if isinstance(value, str):
+            opts["include"][key] = value.strip().lower() in ("1", "true", "yes", "on")
+        else:
+            opts["include"][key] = bool(value)
+    for key in ("allow_paths", "exclude_paths", "exclude_extensions", "subdomains", "tags", "category"):
+        value = opts.get(key)
+        opts[key] = value if isinstance(value, str) else DEFAULTS[key]
     for key, low, high in (("max_depth", 0, 10), ("max_pages", 1, 2000), ("max_file_mb", 1, 512),
                            ("max_total_mb", 10, 10240), ("retry_attempts", 0, 5), ("wait_ms", 0, 30000)):
         try:
@@ -139,7 +160,7 @@ class ArchiveEngine:
                 "media": [], "warnings": []}, "error": None, "tags": opts["tags"], "category": opts["category"]}
         (self.root / uid).mkdir(parents=True, exist_ok=False)
         self._save(item)
-        control = {"resume": asyncio.Event(), "cancel": asyncio.Event()}
+        control = {"resume": asyncio.Event(), "cancel": asyncio.Event(), "done": asyncio.Event()}
         control["resume"].set()
         self.jobs[uid] = control
         self.start()
@@ -154,7 +175,7 @@ class ArchiveEngine:
         if action == "cancel":
             if ctl:
                 ctl["cancel"].set(); ctl["resume"].set()
-            elif item["status"] == "queued":
+            if item["status"] in ("queued", "running", "paused"):
                 item["status"] = "cancelled"; self._save(item)
         elif action == "pause" and ctl and item["status"] in ("queued", "running"):
             ctl["resume"].clear(); item["status"] = "paused"; self._save(item)
@@ -169,12 +190,13 @@ class ArchiveEngine:
         if not item:
             raise ArchiveError("Archiv nicht gefunden.")
         if item["status"] in ("queued", "running", "paused"):
-            await self.control(uid, "cancel")
-            for _ in range(50):
-                await asyncio.sleep(.1)
-                item = self.get(uid)
-                if item["status"] not in ("queued", "running", "paused"):
-                    break
+            control = self.jobs.get(uid)
+            if control:
+                await self.control(uid, "cancel")
+                try:
+                    await asyncio.wait_for(control["done"].wait(), timeout=30)
+                except asyncio.TimeoutError as error:
+                    raise ArchiveError("Der Archivierungsvorgang konnte nicht rechtzeitig beendet werden.") from error
         shutil.rmtree(self.root / uid, ignore_errors=True)
         with self._db() as db:
             db.execute("DELETE FROM archives WHERE id=?", (uid,))
@@ -209,7 +231,9 @@ class ArchiveEngine:
                 if item:
                     item["status"] = "error"; item["error"] = str(error); self._save(item)
             finally:
-                self.jobs.pop(uid, None)
+                control = self.jobs.pop(uid, None)
+                if control:
+                    control["done"].set()
                 self.queue.task_done()
 
     async def _wait(self, uid, item):
@@ -309,6 +333,7 @@ class ArchiveEngine:
                         continue
                     seen.add(page_url)
                     page = await context.new_page()
+                    response_tasks = []
                     page.on("response", lambda response, p=page: response_tasks.append(asyncio.create_task(capture(response, p))))
                     try:
                         response = None
@@ -335,7 +360,7 @@ class ArchiveEngine:
                             await self._scroll_page(page, opts)
                         await asyncio.gather(*response_tasks, return_exceptions=True)
                         title = await page.title()
-                        final_url = page.url
+                        final_url = urldefrag(page.url)[0]
                         html = await page.content()
                         if not opts["include"]["metadata"]:
                             html = re.sub(r"<meta\b[^>]*>", "", html, flags=re.I)
@@ -370,13 +395,20 @@ class ArchiveEngine:
                         await page.close()
                 await asyncio.gather(*response_tasks, return_exceptions=True)
                 await browser.close()
-            page_map = {page["url"]: page["path"] for page in pages}
+            if not pages:
+                raise ArchiveError("Keine Seite konnte erfolgreich archiviert werden.")
+            page_map = {}
+            for page in pages:
+                page_map[page["url"]] = page["path"]
+                if page.get("final_url"):
+                    page_map[urldefrag(page["final_url"])[0]] = page["path"]
             rewritten_html = set()
             for page in pages:
                 path = root / page["path"]
                 if path.exists():
                     html = path.read_text(encoding="utf-8", errors="replace")
-                    path.write_text(self._rewrite_html(html, page["url"], uid, resources, page_map, opts), encoding="utf-8")
+                    rewrite_url = urldefrag(page.get("final_url") or page["url"])[0]
+                    path.write_text(self._rewrite_html(html, rewrite_url, uid, resources, page_map, opts), encoding="utf-8")
                     rewritten_html.add(path.resolve())
             for original_url, resource in resources.items():
                 if "html" not in resource.get("type", ""):
